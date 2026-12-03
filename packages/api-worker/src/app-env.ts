@@ -38,6 +38,7 @@ export type Bindings = {
     DB_FRANKFURT?: D1Database
     DB_STUTTGART?: D1Database
     DB_POTSDAM?: D1Database
+    DB_BASEL?: D1Database
     TRUSTED_REPORT_GATE?: TrustedReportGate
     REPORT_GATE?: PublicReportGate
     REPORT_GATE_MODE?: 'preview-open'

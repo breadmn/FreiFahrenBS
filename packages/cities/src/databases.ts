@@ -55,6 +55,10 @@ export const CITY_DATABASES = {
         dbName: 'api-worker-db-potsdam-eu',
         dbBinding: 'DB_POTSDAM',
     },
+    basel: {
+        dbName: 'api-worker-db-basel',
+        dbBinding: 'DB_BASEL',
+    },
 } as const satisfies Record<string, CityDatabaseConfig>
 
 export type CityDatabaseSlug = keyof typeof CITY_DATABASES

@@ -11,6 +11,7 @@ import { KARLSRUHE } from './karlsruhe'
 import { FRANKFURT } from './frankfurt'
 import { STUTTGART } from './stuttgart'
 import { POTSDAM } from './potsdam'
+import { BASEL } from './basel'
 import type { CityConfig } from './types'
 
 export * from './types'
@@ -27,6 +28,7 @@ export { KARLSRUHE }
 export { FRANKFURT }
 export { STUTTGART }
 export { POTSDAM }
+export { BASEL }
 export { CITY_DATABASES, CITY_DATABASE_SLUGS, getCityDatabase } from './databases'
 export type { CityDatabaseSlug } from './databases'
 export { stripModeMarker, stripTypedModeMarker } from './station-names'
@@ -50,6 +52,7 @@ export const CITIES = {
     frankfurt: FRANKFURT,
     stuttgart: STUTTGART,
     potsdam: POTSDAM,
+    basel: BASEL,
 } as const satisfies Record<string, CityConfig>
 
 export type CitySlug = keyof typeof CITIES
