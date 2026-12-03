@@ -37,6 +37,9 @@ export interface OsmRelation {
 export type OsmElement = OsmNode | OsmRelation | OsmWay
 
 const OVERPASS_ENDPOINTS = [
+    // Verified healthy from the seed host; osm.ch is the Swiss mirror (fast for CH cities).
+    'https://overpass.osm.ch/api/interpreter',
+    'https://overpass.openstreetmap.fr/api/interpreter',
     'https://overpass.private.coffee/api/interpreter',
     'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
     'https://overpass-api.de/api/interpreter',
