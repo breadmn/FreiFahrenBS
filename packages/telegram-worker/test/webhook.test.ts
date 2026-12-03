@@ -6,8 +6,6 @@ import type { Env } from '../src/types'
 import { reportError } from '../src/observability'
 import { ALLOWED_CHAT_ID } from './fixtures'
 
-const LEIPZIG_CHAT_ID = '-1001138115617'
-const HAMBURG_CHAT_ID = '-1202572205'
 
 // Spy seam for the privacy assertions below; the real implementation writes to Sentry.
 vi.mock('../src/observability', async (importOriginal) => ({
@@ -60,14 +58,14 @@ describe('acceptUpdate (filtering)', () => {
     it('accepts a text message from the allowed chat', () => {
         expect(acceptUpdate(makeUpdate({ text: 'U2 alex 2x BOS' }), testEnv)).toEqual({
             text: 'U2 alex 2x BOS',
-            city: 'berlin',
+            city: 'basel',
         })
     })
 
     it('accepts a photo caption', () => {
         expect(acceptUpdate(makeUpdate({ caption: 'U2 alex 2x BOS', hasPhoto: true }), testEnv)).toEqual({
             text: 'U2 alex 2x BOS',
-            city: 'berlin',
+            city: 'basel',
         })
     })
 
@@ -84,16 +82,7 @@ describe('acceptUpdate (filtering)', () => {
         expect(acceptUpdate(update, testEnv)).toBeNull()
     })
 
-    it.each([
-        ['-1001394169627', 'munich'],
-        ['-1001407366881', 'nuremberg'],
-        ['-1001233085691', 'hannover'],
-        ['-1001342076099', 'dresden'],
-        ['-1001233800320', 'karlsruhe'],
-        ['-1001104664549', 'stuttgart'],
-        ['-1001466597831', 'frankfurt'],
-        ['-1001360550269', 'cologne'],
-    ])('routes chat %s to %s', (chatId, city) => {
+    it.each([[ALLOWED_CHAT_ID, 'basel']])('routes chat %s to %s', (chatId, city) => {
         expect(acceptUpdate(makeUpdate({ text: 'kontrolle hbf', chatId }), testEnv)?.city).toBe(city)
     })
 })
@@ -129,7 +118,7 @@ describe('handleWebhook', () => {
         const { ctx, promises } = fakeCtx()
         const res = await handleWebhook(webhookRequest(makeUpdate({ text: 'U2 alex 2x BOS' })), testEnv, ctx, process)
         expect(res.status).toBe(200)
-        expect(process).toHaveBeenCalledExactlyOnceWith('U2 alex 2x BOS', expect.anything(), 'berlin')
+        expect(process).toHaveBeenCalledExactlyOnceWith('U2 alex 2x BOS', expect.anything(), 'basel')
         expect(promises).toHaveLength(1)
         await Promise.all(promises)
     })
@@ -180,7 +169,7 @@ describe('handleWebhook', () => {
         expect((err as Error).message).toBe('mistral timeout')
         // The privacy invariant: the extra payload carries the length and nothing else — the
         // message text must never reach the (persisted) error report.
-        expect(extra).toEqual({ length: text.length, city: 'berlin' })
+        expect(extra).toEqual({ length: text.length, city: 'basel' })
     })
 
     it('acks malformed JSON with 200 and does not process', async () => {
@@ -196,29 +185,15 @@ describe('handleWebhook', () => {
         expect(process).not.toHaveBeenCalled()
     })
 
-    it('routes every configured city chat and ignores an unknown chat', async () => {
+    it('routes the configured city chat and ignores an unknown chat', async () => {
         const process = vi.fn(async () => {})
-        const berlin = fakeCtx()
-        const leipzig = fakeCtx()
-        const hamburg = fakeCtx()
+        const basel = fakeCtx()
         const unknown = fakeCtx()
 
         await handleWebhook(
-            webhookRequest(makeUpdate({ text: 'U2 Alex', chatId: ALLOWED_CHAT_ID })),
+            webhookRequest(makeUpdate({ text: '3 in der 6 richtung bahnhof', chatId: ALLOWED_CHAT_ID })),
             testEnv,
-            berlin.ctx,
-            process
-        )
-        await handleWebhook(
-            webhookRequest(makeUpdate({ text: '3k Hbf', chatId: LEIPZIG_CHAT_ID })),
-            testEnv,
-            leipzig.ctx,
-            process
-        )
-        await handleWebhook(
-            webhookRequest(makeUpdate({ text: 'Gelbwesten Jungfernstieg', chatId: HAMBURG_CHAT_ID })),
-            testEnv,
-            hamburg.ctx,
+            basel.ctx,
             process
         )
         await handleWebhook(
@@ -228,10 +203,7 @@ describe('handleWebhook', () => {
             process
         )
 
-        await Promise.all([...berlin.promises, ...leipzig.promises, ...hamburg.promises, ...unknown.promises])
-        expect(process).toHaveBeenNthCalledWith(1, 'U2 Alex', expect.anything(), 'berlin')
-        expect(process).toHaveBeenNthCalledWith(2, '3k Hbf', expect.anything(), 'leipzig')
-        expect(process).toHaveBeenNthCalledWith(3, 'Gelbwesten Jungfernstieg', expect.anything(), 'hamburg')
-        expect(process).toHaveBeenCalledTimes(3)
+        await Promise.all([...basel.promises, ...unknown.promises])
+        expect(process).toHaveBeenCalledExactlyOnceWith('3 in der 6 richtung bahnhof', expect.anything(), 'basel')
     })
 })

@@ -46,21 +46,7 @@ function historicalData(insight: Record<string, unknown>) {
   return data;
 }
 
-for (const city of [
-  'berlin',
-  'hamburg',
-  'leipzig',
-  'munich',
-  'cologne',
-  'nuremberg',
-  'hannover',
-  'duesseldorf',
-  'dresden',
-  'karlsruhe',
-  'frankfurt',
-  'stuttgart',
-  'potsdam',
-]) {
+for (const city of ['basel']) {
   test(`${city}: batch agrees with individual line responses`, async ({ request }) => {
     const station = await stationFixture(request, city);
     const batch = await request.get(
@@ -90,7 +76,7 @@ test('one preload serves every line, warm navigation and returning to the statio
   page,
   request,
 }) => {
-  const station = await stationFixture(request, 'berlin');
+  const station = await stationFixture(request, 'basel');
   const batches: string[] = [];
   const singles: string[] = [];
   page.on('request', (request) => {
@@ -98,7 +84,7 @@ test('one preload serves every line, warm navigation and returning to the statio
     if (isSingle(request.url())) singles.push(request.url());
   });
   const batch = page.waitForResponse((response) => isBatch(response.url()));
-  await page.goto(`/station/${station.id}?city=berlin`);
+  await page.goto(`/station/${station.id}?city=basel`);
   expect((await batch).ok()).toBe(true);
   await expect(page.getByRole('heading', { name: station.name, exact: true })).toBeVisible();
   for (const name of station.names.slice(0, 3)) {
@@ -117,7 +103,7 @@ test('navigation during an unfinished preload reuses the in-flight request', asy
   page,
   request,
 }) => {
-  const station = await stationFixture(request, 'berlin');
+  const station = await stationFixture(request, 'basel');
   let release!: () => void;
   const held = new Promise<void>((resolve) => {
     release = resolve;
@@ -131,7 +117,7 @@ test('navigation during an unfinished preload reuses the in-flight request', asy
     await held;
     await route.fulfill({ response });
   });
-  await page.goto(`/station/${station.id}?city=berlin`);
+  await page.goto(`/station/${station.id}?city=basel`);
   const name = station.names[0];
   await page.locator(`a[href^="/line/${encodeURIComponent(name)}?"]`).click();
   await expect(page.locator('[aria-busy="true"]')).toBeVisible();
@@ -142,12 +128,12 @@ test('navigation during an unfinished preload reuses the in-flight request', asy
 });
 
 test('a failed batch retries and leaves line navigation usable', async ({ page, request }) => {
-  const station = await stationFixture(request, 'berlin');
+  const station = await stationFixture(request, 'basel');
   await page.route('**/v0/insights/lines?**', (route) =>
     route.fulfill({ status: 503, body: '{}' }),
   );
   const recovered = page.waitForResponse((response) => isSingle(response.url()) && response.ok());
-  await page.goto(`/station/${station.id}?city=berlin`);
+  await page.goto(`/station/${station.id}?city=basel`);
   await recovered;
   await page.locator(`a[href^="/line/${encodeURIComponent(station.names[0])}?"]`).click();
   await expect(page.locator('#line-typical-activity-heading')).toBeVisible();

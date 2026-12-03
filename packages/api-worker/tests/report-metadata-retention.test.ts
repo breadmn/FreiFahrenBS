@@ -141,7 +141,7 @@ describe('report metadata retention', () => {
         }
     )
 
-    it('keeps clearing the remaining cities when one city fails', async () => {
+    it('reports the failure and clears nothing when the city database fails', async () => {
         const [station] = await db.select({ id: stations.id }).from(stations).limit(1)
         const now = new Date('2026-06-01T12:00:00Z').getTime()
         await insertReportsWithMetadata(2, station.id, new Date(now - (REPORT_METADATA_RETENTION_DAYS + 1) * DAY_MS))
@@ -152,7 +152,7 @@ describe('report metadata retention', () => {
         await clearExpiredReportMetadataForAllCities({ ...testEnv(), DB: failingD1() }, now)
 
         expect(reported).toHaveLength(1)
-        expect(reported[0][1]).toEqual({ tags: { task: 'report-metadata-retention', city: 'berlin' } })
-        expect(await reportsWithMetadata()).toBe(0)
+        expect(reported[0][1]).toEqual({ tags: { task: 'report-metadata-retention', city: 'basel' } })
+        expect(await reportsWithMetadata()).toBe(2)
     })
 })

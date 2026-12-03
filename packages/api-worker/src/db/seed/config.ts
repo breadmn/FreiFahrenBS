@@ -3,14 +3,14 @@
 // Pipeline-global tuning below (Overpass endpoint, merge threshold, geometry
 // Tolerance) doesn't vary by city and stays here with the pipeline.
 
-import { getCity, isExcludedLineRef, stripModeMarker, type CityConfig, type RouteType } from '@freifahren/cities'
+import { DEFAULT_CITY_SLUG, getCity, isExcludedLineRef, stripModeMarker, type CityConfig, type RouteType } from '@freifahren/cities'
 
 // The seed pipeline runs as a single-city process. The city is selected via the
 // SEED_CITY env var (the seed entry points set it from their `--city` flag),
 // Defaulting to Berlin, and resolved once here so every transform reads the
 // Constants below for that one city. In the Worker bundle SEED_CITY is unset, so
 // This resolves to Berlin — unchanged from before.
-const SEED_CITY_SLUG = process.env.SEED_CITY ?? 'berlin'
+const SEED_CITY_SLUG = process.env.SEED_CITY ?? DEFAULT_CITY_SLUG
 
 const CITY: CityConfig = (() => {
     const city = getCity(SEED_CITY_SLUG)

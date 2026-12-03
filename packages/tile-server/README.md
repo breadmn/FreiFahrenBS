@@ -32,7 +32,7 @@ city in it (each carries a `tiles` block with its Geofabrik `osmUrl`). There is 
 
 ```sh
 cd packages/tile-server
-bun run generate     # all buildable cities in the registry → dist/  (CITY=berlin builds just one)
+bun run generate     # the buildable city in the registry → dist/  (CITY=basel builds just it)
 bun run serve        # serve dist/ with range + CORS on http://localhost:3000
 ```
 

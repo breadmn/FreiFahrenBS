@@ -5,7 +5,7 @@
  * snapshots and runs the transforms.
  *
  * Run this manually when the OSM snapshot should be refreshed:
- *   bun db:seed:refresh --city <slug>   (defaults to berlin)
+ *   bun db:seed:refresh --city <slug>   (defaults to basel)
  * Safe to retry — the existing snapshots are left untouched until all new
  * fetches succeed.
  */

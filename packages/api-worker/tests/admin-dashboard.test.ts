@@ -43,7 +43,7 @@ const submit = async (source = 'web_app') => {
 const telegram = async () => {
     const context = createExecutionContext()
     const result = await new TelegramReportsEntrypoint(context, testEnv()).intake({
-        city: 'berlin',
+        city: 'basel',
         report: { stationId, lineId: null, directionId: null },
     })
     await waitOnExecutionContext(context)
@@ -51,7 +51,7 @@ const telegram = async () => {
 }
 const dashboard = async (extra = '') => {
     const response = await appRequestWithRedirect(
-        `/admin/v1/dashboard?scope=berlin&from=2026-08-08T00:00:00Z&to=2026-08-09T00:00:00Z&bucket=60${extra}`,
+        `/admin/v1/dashboard?scope=basel&from=2026-08-08T00:00:00Z&to=2026-08-09T00:00:00Z&bucket=60${extra}`,
         { headers }
     )
     expect(response.status).toBe(200)
@@ -70,7 +70,7 @@ describe('private report monitoring', () => {
         const response = await appRequestWithRedirect('/admin/v1/status', { headers })
         expect(response.status).toBe(200)
         const status = (await response.json()) as AdminStatus
-        expect(status.cities.find((city) => city.city === 'berlin')).toMatchObject({ displayName: 'Berlin' })
+        expect(status.cities.find((city) => city.city === 'basel')).toMatchObject({ displayName: 'Basel' })
         expect(status.cities.every((city) => city.displayName.length > 0)).toBe(true)
     })
 
@@ -215,7 +215,7 @@ describe('private report monitoring', () => {
         setSystemTime(new Date('2026-08-08T23:30:00Z'))
         await submit('web_app')
         const localDay = await appRequestWithRedirect(
-            '/admin/v1/dashboard?scope=berlin&from=2026-08-08T22:00:00Z&to=2026-08-09T22:00:00Z&bucket=1440',
+            '/admin/v1/dashboard?scope=basel&from=2026-08-08T22:00:00Z&to=2026-08-09T22:00:00Z&bucket=1440',
             { headers }
         )
         expect(localDay.status).toBe(200)
@@ -294,28 +294,33 @@ describe('emergency quarantine', () => {
     })
 
     it('switches only the requested cities and rejects unknown ones', async () => {
-        // Tests share one D1 for every city, so an unavailable Leipzig shows which cities were written.
-        setTestEnv({ DB_LEIPZIG: undefined })
-        const hamburg = (await (await quarantine(true, ['hamburg'])).json()) as {
+        // The single city's DB binding is unavailable, so the write fails for it.
+        setTestEnv({ DB: undefined })
+        const failed = (await (await quarantine(true, ['basel'])).json()) as {
             complete: boolean
             cities: ModerationStatus[]
         }
-        expect(hamburg.complete).toBe(true)
-        expect(hamburg.cities.find((city) => city.city === 'hamburg')).toMatchObject({ enabled: true })
-        expect(hamburg.cities.find((city) => city.city === 'leipzig')).toMatchObject({ enabled: null })
-        expect(((await (await quarantine(true, ['leipzig'])).json()) as { complete: boolean }).complete).toBe(false)
+        expect(failed.complete).toBe(false)
+        expect(failed.cities.find((city) => city.city === 'basel')).toMatchObject({ enabled: null })
+        resetTestEnv()
+        setTestEnv({ ADMIN_AUTH_DISABLED: 'true', PUBLIC_EDGE_CACHE_DISABLED: 'true' })
+        const ok = (await (await quarantine(true, ['basel'])).json()) as {
+            complete: boolean
+            cities: ModerationStatus[]
+        }
+        expect(ok.complete).toBe(true)
+        expect(ok.cities.find((city) => city.city === 'basel')).toMatchObject({ enabled: true })
         expect((await quarantine(true, ['atlantis'])).status).toBe(400)
         expect((await quarantine(true, [])).status).toBe(400)
     })
 
     it('is idempotent and exposes partial city failures so the operator can retry', async () => {
         await submit()
-        setTestEnv({ DB_LEIPZIG: undefined })
+        setTestEnv({ DB: undefined })
         const response = await quarantine(true)
         const body = (await response.json()) as { complete: boolean; cities: ModerationStatus[] }
         expect(body.complete).toBe(false)
-        expect(body.cities.find((city) => city.city === 'leipzig')).toMatchObject({ enabled: null })
-        expect(body.cities.find((city) => city.city === 'berlin')).toMatchObject({ enabled: true })
+        expect(body.cities.find((city) => city.city === 'basel')).toMatchObject({ enabled: null })
         resetTestEnv()
         setTestEnv({ ADMIN_AUTH_DISABLED: 'true', PUBLIC_EDGE_CACHE_DISABLED: 'true' })
         expect((await (await quarantine(true)).json()) as object).toMatchObject({ complete: true })

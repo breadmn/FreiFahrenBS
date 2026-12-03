@@ -11,7 +11,7 @@ describe('station names', () => {
 
         expect(names.length).toBeGreaterThan(0)
         expect(names.filter((name) => /^(?:S\+U|U\+S|S|U) |\((?:S\+U|U\+S|S|U)\)$/u.test(name))).toEqual([])
-        expect(names).toContain('Karlshorst')
+        expect(names).toContain('Kunstmuseum')
     })
 
     it.each([

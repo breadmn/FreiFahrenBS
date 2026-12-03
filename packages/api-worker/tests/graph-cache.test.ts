@@ -29,7 +29,7 @@ const cache = (
     }
 ).default
 
-const graphKey = (): Request => new Request(referenceCacheKey('berlin', 'graph-inputs'))
+const graphKey = (): Request => new Request(referenceCacheKey('basel', 'graph-inputs'))
 
 // Two adjacent stations on one seeded line — the warm-up request that populates the cache.
 let fromStationId: string
@@ -72,7 +72,7 @@ const putSyntheticGraphEntry = async () => {
             headers: {
                 'Content-Type': 'application/json',
                 'Cache-Control': REFERENCE_CACHE_CONTROL,
-                'Cache-Tag': transitCacheTag('berlin'),
+                'Cache-Tag': transitCacheTag('basel'),
             },
         })
     )
@@ -113,7 +113,7 @@ describe('GET /v0/transit/distance graph caching (real Cache API)', () => {
 
         const entry = await cache.match(graphKey())
         expect(entry).toBeDefined()
-        expect(entry!.headers.get('Cache-Tag')).toBe(transitCacheTag('berlin'))
+        expect(entry!.headers.get('Cache-Tag')).toBe(transitCacheTag('basel'))
         expect(entry!.headers.get('Cache-Control')).toBe(REFERENCE_CACHE_CONTROL)
     })
 

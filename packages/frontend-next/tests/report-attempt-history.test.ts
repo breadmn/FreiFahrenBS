@@ -5,7 +5,7 @@ const { stations } = vi.hoisted(() => ({
   stations: {
     ahrensfelde: { coordinates: { latitude: 52.572, longitude: 13.565 } },
     rosenthaler: { coordinates: { latitude: 52.53, longitude: 13.401 } },
-    potsdam: { coordinates: { latitude: 52.391, longitude: 13.067 } },
+    basel: { coordinates: { latitude: 47.5596, longitude: 7.5886 } },
   },
 }));
 vi.mock('@/api/transit', () => ({ useStations: () => ({ data: stations }) }));
@@ -77,7 +77,7 @@ describe('report attempt history', () => {
   it('preserves a pre-update travel reference after its rate-limit window expires', () => {
     localStorage.setItem(
       'reportHistory',
-      JSON.stringify([{ timestamp: start, coordinates: stations.potsdam.coordinates }]),
+      JSON.stringify([{ timestamp: start, coordinates: stations.basel.coordinates }]),
     );
     vi.setSystemTime(start + 11 * minute);
     const form = useReportVerification();

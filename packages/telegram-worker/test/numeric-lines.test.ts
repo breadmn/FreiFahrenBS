@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { buildLinePattern, buildLineTermini, detectLineName } from '../src/extractor'
 import { buildIndex } from '../src/transit'
-import { berlinProfile } from './fixtures'
+import { baselProfile } from './fixtures'
 
 // Bare tram numbers, as Hannover writes its Stadtbahn lines ("5 anderten").
 const index = buildIndex(
@@ -18,7 +18,7 @@ const index = buildIndex(
         { id: '11-a', name: '11', stations: ['H-kroepcke', 'H-zoo'] },
         { id: '6-a', name: '6', stations: ['H-kroepcke', 'H-messe'] },
     ],
-    berlinProfile
+    baselProfile
 )
 
 const detect = (message: string): string | null =>
@@ -27,7 +27,7 @@ const detect = (message: string): string | null =>
         index.lineNames,
         buildLinePattern(index.lineNames),
         index.circularLineNames,
-        berlinProfile,
+        baselProfile,
         buildLineTermini(index)
     )
 

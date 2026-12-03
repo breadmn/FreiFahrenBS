@@ -25,7 +25,7 @@ vi.mock('../src/api/client', () => ({
     return url.searchParams.get('mode') === 'live' ? [observation, prediction] : [observation];
   },
 }));
-vi.mock('../src/lib/city', () => ({ currentCitySlug: 'berlin' }));
+vi.mock('../src/lib/city', () => ({ currentCitySlug: 'basel' }));
 vi.mock('../src/lib/turnstile', () => ({
   getTurnstileToken: async () => undefined,
   TURNSTILE_TOKEN_HEADER: 'cf-turnstile-response',

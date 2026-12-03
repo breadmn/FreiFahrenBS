@@ -33,7 +33,7 @@ let stationB: string
 const seededKeys: Request[] = []
 
 const seedCacheEntry = async (stationId: string): Promise<Request> => {
-    const key = new Request(stationReportsCacheKey(REQUEST_URL, 'berlin', stationId, FROZEN_NOW.getTime()).toString())
+    const key = new Request(stationReportsCacheKey(REQUEST_URL, 'basel', stationId, FROZEN_NOW.getTime()).toString())
     seededKeys.push(key)
     await cache.put(
         key,
@@ -77,7 +77,7 @@ describe('station reports cache headers', () => {
         expect(response.status).toBe(200)
         expect(response.headers.get('Cache-Control')).toBe(REPORTS_CACHE_CONTROL)
         expect(response.headers.get('Cloudflare-CDN-Cache-Control')).toBe(`public, max-age=${REPORTS_EDGE_TTL_SECONDS}`)
-        expect(response.headers.get('Cache-Tag')).toBe(stationReportsCacheTag('berlin', stationA))
+        expect(response.headers.get('Cache-Tag')).toBe(stationReportsCacheTag('basel', stationA))
     })
 
     it('leaves the unscoped reports list uncached', async () => {

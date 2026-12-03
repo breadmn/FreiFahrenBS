@@ -21,12 +21,12 @@ afterEach(() => resetTestEnv())
 
 describe('GET /v0/config', () => {
     it('returns centrally resolved city config', async () => {
-        const { body } = await getConfig('/config?city=hamburg')
+        const { body } = await getConfig('/config?city=basel')
 
         expect(body.city).toMatchObject({
-            slug: 'hamburg',
-            displayName: 'Hamburg',
-            timezone: 'Europe/Berlin',
+            slug: 'basel',
+            displayName: 'Basel',
+            timezone: 'Europe/Zurich',
             map: { center: expect.any(Array) },
         })
         expect(body.city).not.toHaveProperty('community.telegramChatId')

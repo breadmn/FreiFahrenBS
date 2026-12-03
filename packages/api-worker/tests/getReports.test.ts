@@ -292,7 +292,7 @@ describe('Predicted reports', () => {
 
     it('returns one predicted station per gap, most reported first', async () => {
         const now = DateTime.fromISO('2024-01-15T14:00:00.000Z', { zone: 'utc' })
-        const threshold = 7
+        const threshold = 2
         const stations = allStationIds.slice(0, threshold + 1)
         expect(stations.length).toBe(threshold + 1)
 
@@ -332,7 +332,7 @@ describe('Predicted reports', () => {
 
     it('uses the next stations and counts multiple live reports at one station once', async () => {
         const now = DateTime.fromISO('2024-01-15T14:00:00.000Z', { zone: 'utc' })
-        const threshold = 7
+        const threshold = 2
         const stations = allStationIds.slice(0, threshold)
         expect(stations.length).toBe(threshold)
 
@@ -367,7 +367,8 @@ describe('Predicted reports', () => {
 
     it('breaks equal station counts by the newest report, then by station id', async () => {
         const now = DateTime.fromISO('2024-01-15T14:00:00.000Z', { zone: 'utc' })
-        const [low, mid, high, extra] = [...allStationIds].sort().slice(0, 4)
+        // Three stations fit Basel's prediction quota of 2 plus the tie-break check.
+        const [low, mid, extra] = [...allStationIds].sort().slice(0, 3)
         expect(extra).toBeDefined()
 
         const seedPair = async (stationId: string, latest: DateTime) => {
@@ -377,11 +378,9 @@ describe('Predicted reports', () => {
 
         const newest = now.minus({ days: 11 })
         const tied = now.minus({ days: 12 })
-        const oldest = now.minus({ days: 13 })
         await seedPair(mid, newest)
         await seedPair(low, tied)
         await seedPair(extra, tied)
-        await seedPair(high, oldest)
 
         setSystemTime(now.toJSDate())
         const from = now.minus({ minutes: 30 })
@@ -394,7 +393,7 @@ describe('Predicted reports', () => {
         const body = (await response.json()) as Array<{ stationId: string; isPredicted: boolean }>
         const predictedReports = body.filter((report) => report.isPredicted)
 
-        expect(predictedReports.map((report) => report.stationId)).toEqual([mid, low, extra, high])
+        expect(predictedReports.map((report) => report.stationId)).toEqual([mid, low])
         expect(predictedReports.every((report) => report.isPredicted)).toBe(true)
     })
 })
@@ -451,12 +450,12 @@ describe('Predicted reports threshold', () => {
     })
 
     it.each([
-        ['2024-01-15T07:00:00Z', 8, 1, 5],
-        ['2024-07-15T06:00:00Z', 8, 1, 5],
-        ['2024-07-15T18:00:00Z', 20, 1, 3],
-        ['2024-07-15T19:00:00Z', 21, 1, 2],
+        ['2024-01-15T07:00:00Z', 8, 1, 2],
+        ['2024-07-15T06:00:00Z', 8, 1, 2],
+        ['2024-07-15T18:00:00Z', 20, 1, 1],
+        ['2024-07-15T19:00:00Z', 21, 1, 1],
         ['2024-07-13T22:30:00Z', 0, 7, 1],
-        ['2024-07-14T10:00:00Z', 12, 7, 4],
+        ['2024-07-14T10:00:00Z', 12, 7, 1],
         ['2024-03-31T00:30:00Z', 1, 7, 1],
         ['2024-03-31T01:30:00Z', 3, 7, 1],
         ['2024-10-27T00:30:00Z', 2, 7, 1],
@@ -469,17 +468,17 @@ describe('Predicted reports threshold', () => {
         // Force an unrelated ambient zone even when workerd ignores the host's TZ.
         for (const processZone of ['UTC', 'Europe/Berlin', 'America/Los_Angeles']) {
             Settings.defaultZone = processZone
-            for (const city of ['berlin', 'hamburg', 'leipzig']) {
+            for (const city of ['basel']) {
                 for (const path of ['/reports', `/reports/${testStations[0]}`]) {
                     const response = await appRequestWithRedirect(`${path}?city=${city}`)
                     expect(response.status).toBe(200)
                     const currentTime = getReports.mock.lastCall![0].currentTime
-                    expect(currentTime.zoneName).toBe('Europe/Berlin')
+                    expect(currentTime.zoneName).toBe('Europe/Zurich')
                     expect(currentTime.toMillis()).toBe(now.toMillis())
                     expect(currentTime.hour).toBe(hour)
                     expect(currentTime.weekday).toBe(weekday)
                     const body = (await response.json()) as Array<{ isPredicted: boolean; stationId: string }>
-                    const cityTarget = city === 'leipzig' && weekday >= 6 ? 1 : threshold
+                    const cityTarget = threshold
                     expect(body).toHaveLength(path === '/reports' ? cityTarget : 1)
                     expect(body.every((report) => report.isPredicted)).toBe(true)
                     if (path !== '/reports') {

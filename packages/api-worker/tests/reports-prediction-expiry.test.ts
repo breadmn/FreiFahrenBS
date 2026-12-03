@@ -83,7 +83,7 @@ describe('Prediction fallback after report expiry', () => {
     })
 
     it('counts only the live reports toward a mixed live/expired quota', async () => {
-        const now = DateTime.fromISO('2024-01-15T06:00:00', { zone: 'Europe/Berlin' })
+        const now = DateTime.fromISO('2024-01-15T10:00:00', { zone: 'Europe/Berlin' })
         await seedHistory(now)
         await submitAt(now.minus({ minutes: 58 }))
         await submitAt(now.minus({ minutes: 1 }), liveStationId)

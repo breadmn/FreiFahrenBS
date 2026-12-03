@@ -50,7 +50,7 @@ export const isLocalhost = (hostname: string): boolean =>
   hostname === '[::1]' ||
   hostname.endsWith('.localhost');
 
-// Web: the subdomain selects the city (berlin.freifahren.org -> berlin). Unknown hosts
+// Web: the subdomain selects the city (basel.localhost -> basel). Unknown hosts
 // (freifahren.org, app./www., localhost) fall back to the default.
 const resolveWebCity = (hostname: string): CityConfig => {
   const preview = isPreviewBuild ? resolvePreviewCity() : undefined;

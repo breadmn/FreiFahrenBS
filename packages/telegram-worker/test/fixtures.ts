@@ -2,8 +2,8 @@ import { profileFor } from '../src/config'
 import { buildIndex } from '../src/transit'
 import type { TransitIndex } from '../src/types'
 
-/** Berlin profile for tests — mirrors the production CITY_NAME default. */
-export const berlinProfile = profileFor('Berlin')
+/** Basel profile for tests — mirrors the production CITY_NAME default. */
+export const baselProfile = profileFor('Basel')
 
 export const ALLOWED_CHAT_ID = '-1001370021231'
 export const BACKEND_URL = 'https://backend.test'
@@ -38,7 +38,7 @@ export function rawTransit() {
 
 export function makeIndex(): TransitIndex {
     const { rawStations, rawLines } = rawTransit()
-    return buildIndex(rawStations, rawLines, berlinProfile)
+    return buildIndex(rawStations, rawLines, baselProfile)
 }
 
 export interface PickedStation {

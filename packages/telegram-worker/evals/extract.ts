@@ -60,10 +60,10 @@ async function main(): Promise<void> {
     }
     const backendUrl = (process.env.BACKEND_URL || 'https://api.freifahren.org').replace(/\/+$/, '')
     const model = process.env.MISTRAL_MODEL || 'mistral-small-latest'
-    const cityName = process.env.CITY_NAME || 'Leipzig'
+    const cityName = process.env.CITY_NAME || 'Basel'
     const sourceName =
         args.source ??
-        join(EVAL_DIR, '../../../Attachments-Telegram Chat since 1.01.2025 Leipzig/messages.leipzig.json')
+        join(EVAL_DIR, `messages.${cityName.toLowerCase()}.json`)
     const sourcePath = isAbsolute(sourceName) ? sourceName : join(EVAL_DIR, sourceName)
     const outPath = args.out
         ? isAbsolute(args.out)

@@ -12,7 +12,7 @@ import { parseCityDatabasesArg, parseConfigArg } from './cli-args'
 import { PRIVATE_REPORT_COLUMNS, reports } from './schema/reports'
 import { toSqlLiteral } from './sql-literal'
 
-//   Usage:  bun run db:copy-reports --config wrangler.preview.json [--city berlin] [--days 30]
+//   Usage:  bun run db:copy-reports --config wrangler.preview.json [--city basel] [--days 30]
 //
 // Reads from the database wrangler's default config binds (production) and writes to the same binding
 // In --config, which is why that flag is required.

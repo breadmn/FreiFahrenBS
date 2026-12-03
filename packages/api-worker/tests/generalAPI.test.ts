@@ -222,7 +222,7 @@ describe('Transit cache headers', () => {
             expect(response.headers.get('Cache-Control')).toContain('must-revalidate')
             expect(response.headers.get('Cloudflare-CDN-Cache-Control')).toBe('public, max-age=2592000')
             expect(response.headers.get('Vary')).toContain('Origin')
-            expect(response.headers.get('Cache-Tag')).toBe('transit-network-berlin')
+            expect(response.headers.get('Cache-Tag')).toBe('transit-network-basel')
         }
     )
 

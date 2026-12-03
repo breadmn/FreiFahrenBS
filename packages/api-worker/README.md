@@ -19,7 +19,7 @@ bun run test                               # Vitest on the Workers runtime; migr
 To serve the worker locally with data:
 
 ```sh
-bun run seed --city berlin   # applies migrations + seeds the local D1 in .wrangler/state (via getPlatformProxy)
+bun run seed --city basel   # applies migrations + seeds the local D1 in .wrangler/state (via getPlatformProxy)
 bun run dev                  # wrangler dev on that local D1 → http://localhost:8787
 ```
 
@@ -50,8 +50,8 @@ bun run db:migrate                           # apply to all cities' local D1
 bun run db:migrate:remote                    # apply to all cities' remote (production) D1
 
 # A single city, e.g. Leipzig:
-bun run db:migrate --city leipzig            # local
-bun run db:migrate:remote --city leipzig     # remote
+bun run db:migrate --city basel            # local
+bun run db:migrate:remote --city basel     # remote
 ```
 
 Applying migrations is idempotent: wrangler tracks applied migrations in each database's
@@ -64,7 +64,7 @@ fingerprint together with its live transit schema before building the local seed
 the deploy rebuilds locally and compares the generated SQL and transit schema to the last successful import.
 If the output still matches, it updates only the input fingerprint. A failed import leaves the previous
 fingerprints in place. Manual runs rebuild locally and still skip unchanged imports.
-To repair manually changed reference rows, run `bun run seed --city berlin --remote --force` with the target city.
+To repair manually changed reference rows, run `bun run seed --city basel --remote --force` with the target city.
 
 ## DB Access / Drizzle Studio
 

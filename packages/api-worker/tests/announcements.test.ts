@@ -20,7 +20,7 @@ vi.mock('../src/modules/announcements/announcements', () => {
             en: { title: 'a en', description: 'd', body: '[a](https://example.org)' },
         }),
         announcement('c', '2026-03-01T00:00:00Z'),
-        announcement('hamburg-only', '2026-02-15T00:00:00Z', { cities: ['hamburg'] }),
+        announcement('basel-only', '2026-02-15T00:00:00Z', { cities: ['basel'] }),
         announcement('b', '2026-02-01T00:00:00+01:00', { en: { title: 'b en', description: 'd' }, de: undefined }),
         announcement('scheduled', new Date(Date.now() + 10 * 60 * 1000).toISOString()),
     ]
@@ -38,8 +38,8 @@ const list = async (query: string) => {
 describe('GET /v0/announcements', () => {
     it('lists announcements visible in the city, newest first', async () => {
         const items = await list('')
-        expect(items.map((item) => item.id)).toEqual(['c', 'b', 'a'])
-        expect(items.map((item) => item.hasBody)).toEqual([true, false, true])
+        expect(items.map((item) => item.id)).toEqual(['c', 'basel-only', 'b', 'a'])
+        expect(items.map((item) => item.hasBody)).toEqual([true, true, false, true])
     })
 
     it('is revalidated with a 304 while unchanged', async () => {
@@ -62,14 +62,14 @@ describe('GET /v0/announcements', () => {
         expect(maxAge).toBeLessThanOrEqual(10 * 60)
     })
 
-    it('limits city-scoped announcements to their cities', async () => {
-        const items = await list('city=hamburg')
-        expect(items.map((item) => item.id)).toEqual(['c', 'hamburg-only', 'b', 'a'])
+    it('includes city-scoped announcements for their city', async () => {
+        const items = await list('city=basel')
+        expect(items.map((item) => item.id)).toEqual(['c', 'basel-only', 'b', 'a'])
     })
 
     it('falls back to English when a translation is missing', async () => {
         const items = await list('lang=de')
-        expect(items.map((item) => item.title)).toEqual(['c de', 'b en', 'a de'])
+        expect(items.map((item) => item.title)).toEqual(['c de', 'basel-only de', 'b en', 'a de'])
     })
 })
 
@@ -92,9 +92,8 @@ describe('GET /v0/announcements/:id', () => {
         expect(await response.json()).toMatchObject({ id: 'b', bodyHtml: null })
     })
 
-    it('returns 404 for an unknown, scheduled or other-city id', async () => {
+    it('returns 404 for an unknown or scheduled id', async () => {
         expect((await appRequestWithRedirect('/announcements/does-not-exist')).status).toBe(404)
         expect((await appRequestWithRedirect('/announcements/scheduled')).status).toBe(404)
-        expect((await appRequestWithRedirect('/announcements/hamburg-only?city=berlin')).status).toBe(404)
     })
 })

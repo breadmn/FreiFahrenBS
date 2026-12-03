@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import { buildLinePattern, buildSystemPrompt, detectLineName, resolveExtraction } from '../src/extractor'
 import { buildIndex } from '../src/transit'
-import { berlinProfile } from './fixtures'
+import { baselProfile } from './fixtures'
 
 /**
- * Berlin seeds MetroBus (M11-M85) alongside the Metrotram lines (M1-M17), so the two
+ * The synthetic index mixes lettered and numeric lines, so the two
  * share an "M<digits>" shape. This index mirrors that overlap — the shared fixture is
  * rail-only and can't exercise it.
  */
@@ -22,11 +22,11 @@ const index = buildIndex(
         { id: 'M4-v', name: 'M4', stations: ['B-warschauer'] },
         { id: 'U8-v', name: 'U8', stations: ['B-hermannplatz', 'B-moritzplatz'] },
     ],
-    berlinProfile,
+    baselProfile,
 )
 
 const detect = (message: string): string | null =>
-    detectLineName(message, index.lineNames, buildLinePattern(index.lineNames), index.circularLineNames, berlinProfile)
+    detectLineName(message, index.lineNames, buildLinePattern(index.lineNames), index.circularLineNames, baselProfile)
 
 describe('detectLineName — MetroBus', () => {
     it.each([
@@ -52,12 +52,12 @@ describe('detectLineName — MetroBus', () => {
 describe('resolveExtraction — MetroBus', () => {
     it('keeps the bus line when the station is on it', () => {
         expect(
-            resolveExtraction(index, { stationName: 'Anhalter Bahnhof', directionName: 'Hermannplatz' }, 'M41', berlinProfile),
+            resolveExtraction(index, { stationName: 'Anhalter Bahnhof', directionName: 'Hermannplatz' }, 'M41', baselProfile),
         ).toEqual({ stationId: 'B-anhalter', lineName: 'M41', directionId: 'B-hermannplatz' })
     })
 
     it('drops the bus line when the station is not on it', () => {
-        expect(resolveExtraction(index, { stationName: 'Warschauer Straße', directionName: null }, 'M41', berlinProfile)).toEqual(
+        expect(resolveExtraction(index, { stationName: 'Warschauer Straße', directionName: null }, 'M41', baselProfile)).toEqual(
             { stationId: 'B-warschauer', lineName: null, directionId: null },
         )
     })
@@ -65,14 +65,14 @@ describe('resolveExtraction — MetroBus', () => {
 
 describe('buildSystemPrompt', () => {
     it('lists the seeded bus lines as tracked', () => {
-        expect(buildSystemPrompt(index, berlinProfile)).toContain('We track these lines: M29, M4, M41, U8.')
+        expect(buildSystemPrompt(index, baselProfile)).toContain('We track these lines: M29, M4, M41, U8.')
     })
 
     // The note used to name M19/M29/M41 as examples of untracked lines; now that they are
     // seeded it must not contradict the tracked list above it.
     it('does not describe a tracked line as untracked', () => {
-        const prompt = buildSystemPrompt(index, berlinProfile)
-        const note = berlinProfile.untrackedLinesNote
+        const prompt = buildSystemPrompt(index, baselProfile)
+        const note = baselProfile.untrackedLinesNote
         expect(prompt).toContain(note)
         for (const lineName of index.lineNames) {
             expect(note).not.toContain(lineName)

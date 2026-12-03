@@ -21,7 +21,7 @@ export const parseCityDatabasesArg = (argv: string[] = process.argv): string[] =
 
     const slug = argv[flag + 1]
     if (!slug) {
-        throw new Error('--city requires a value, e.g. --city berlin')
+        throw new Error('--city requires a value, e.g. --city basel')
     }
     if (!getCityDatabase(slug)) {
         throw new Error(`Unknown city "${slug}" — not a provisioned city database in @freifahren/cities`)

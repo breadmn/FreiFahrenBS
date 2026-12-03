@@ -19,7 +19,7 @@ let messages: Record<string, unknown>[]
 let status: number
 let body: object
 let duringSend: (() => Promise<void>) | undefined
-const report = (id: number, city = 'leipzig'): AcceptedReportNotification => ({
+const report = (id: number, city = 'basel'): AcceptedReportNotification => ({
     city,
     report: {
         reportId: id,
@@ -45,12 +45,12 @@ const accept = async (input: unknown, overrides: Partial<Env> = {}) => {
     await entrypoint.reportAccepted(input as AcceptedReportNotification)
     await waitOnExecutionContext(ctx)
 }
-const stub = (city = 'leipzig') => env.CITY_DELIVERY.getByName(city)
-const tick = async (at: number, city = 'leipzig') => {
+const stub = (city = 'basel') => env.CITY_DELIVERY.getByName(city)
+const tick = async (at: number, city = 'basel') => {
     vi.setSystemTime(at)
     await runDurableObjectAlarm(stub(city))
 }
-const alarmTime = (city = 'leipzig') => runInDurableObject(stub(city), (_, ctx) => ctx.storage.getAlarm())
+const alarmTime = (city = 'basel') => runInDurableObject(stub(city), (_, ctx) => ctx.storage.getAlarm())
 
 beforeEach(() => {
     vi.useFakeTimers({ toFake: ['Date'] })
@@ -59,7 +59,7 @@ beforeEach(() => {
     status = 200
     body = { ok: true }
     duringSend = undefined
-    CITIES.berlin.reporting.telegramForwardingEnabled = true
+    CITIES.basel.reporting.telegramForwardingEnabled = true
     fetchMock.activate()
     fetchMock.disableNetConnect()
     fetchMock.get('https://backend.test').intercept({ path: /./ }).reply(522).persist()
@@ -82,7 +82,7 @@ beforeEach(() => {
         .persist()
 })
 afterEach(() => {
-    CITIES.berlin.reporting.telegramForwardingEnabled = false
+    CITIES.basel.reporting.telegramForwardingEnabled = false
     fetchMock.deactivate()
     vi.restoreAllMocks()
     vi.useRealTimers()
@@ -95,7 +95,7 @@ describe('automatic city delivery through notification RPC and durable storage',
         expect(messages).toHaveLength(0)
         await tick(start + 1)
         expect(messages).toHaveLength(1)
-        expect(messages[0]).toMatchObject({ chat_id: CITIES.leipzig.community.telegramChatId, parse_mode: 'HTML' })
+        expect(messages[0]).toMatchObject({ chat_id: CITIES.basel.community.telegramChatId, parse_mode: 'HTML' })
         expect(messages[0].text).toContain('A &amp; &lt;B&gt;')
         expect(messages[0].text).toContain('L&lt;1&gt;')
         await accept(input)
@@ -194,16 +194,12 @@ describe('automatic city delivery through notification RPC and durable storage',
         expect(messages[3].text).toContain('2 neue Meldungen')
     })
 
-    it('batches concurrent bursts and isolates city budgets and destinations', async () => {
-        await Promise.all(Array.from({ length: 8 }, (_, i) => accept(report(i + 1, 'berlin'))))
-        await accept(report(1, 'leipzig'))
-        await tick(start + 1, 'leipzig')
+    it('batches concurrent bursts per city', async () => {
+        await Promise.all(Array.from({ length: 8 }, (_, i) => accept(report(i + 1, 'basel'))))
+        await tick(start + policy.creditRefillMs, 'basel')
         expect(messages).toHaveLength(1)
-        expect(messages[0].chat_id).toBe(CITIES.leipzig.community.telegramChatId)
-        await tick(start + policy.creditRefillMs, 'berlin')
-        expect(messages).toHaveLength(2)
-        expect(messages[1].chat_id).toBe(CITIES.berlin.community.telegramChatId)
-        expect(messages[1].text).toContain('8 neue Meldungen')
+        expect(messages[0].chat_id).toBe(CITIES.basel.community.telegramChatId)
+        expect(messages[0].text).toContain('8 neue Meldungen')
     })
 
     it('returns to individual delivery after a quiet period and sends no empty digests', async () => {
@@ -425,12 +421,11 @@ describe('automatic city delivery through notification RPC and durable storage',
         expect(messages).toHaveLength(1)
     })
 
-    it('rejects invalid events and missing credentials, and ignores disabled cities, echoes and development', async () => {
+    it('rejects invalid events and missing credentials, and ignores echoes and development', async () => {
         await expect(accept({ ...report(1), city: 'unknown' })).rejects.toBeInstanceOf(Error)
         await expect(accept({ ...report(1), chatId: 'arbitrary' })).rejects.toBeInstanceOf(Error)
         await expect(accept(report(1), { TELEGRAM_BOT_TOKEN: undefined })).rejects.toBeInstanceOf(Error)
         await accept({ ...report(1), report: { ...report(1).report, source: 'telegram' } })
-        await accept(report(1, 'hamburg'))
         await accept(report(1), { NODE_ENV: 'development' })
         expect(await alarmTime()).toBeNull()
         expect(messages).toHaveLength(0)

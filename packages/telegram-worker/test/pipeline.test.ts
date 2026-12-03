@@ -33,7 +33,7 @@ const withReportApi = (capture?: { body?: Record<string, unknown> }, status = 20
     },
 })
 
-function interceptTransit(city = 'berlin') {
+function interceptTransit(city = 'basel') {
     const { rawStations, rawLines } = rawTransit()
     transitFetch.mockImplementation(async (input) => {
         const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url)
@@ -70,7 +70,7 @@ describe('processMessage', () => {
         interceptMistral('Rudow', null)
         const capture: { body?: Record<string, unknown> } = {}
 
-        await processMessage('U7 Rudow 2x BOS', withReportApi(capture), 'berlin')
+        await processMessage('U7 Rudow 2x BOS', withReportApi(capture), 'basel')
 
         expect(capture.body?.report).toEqual({
             stationId: 'U-rudow',
@@ -78,19 +78,19 @@ describe('processMessage', () => {
             directionId: null,
         })
         expect(capture.body).toMatchObject({
-            city: 'berlin',
+            city: 'basel',
         })
     })
 
     it('drops spam before fetching transit, Mistral, or the backend', async () => {
         // No interceptors registered: any outbound fetch would throw on disableNetConnect.
-        await processMessage('ok', withReportApi(), 'berlin')
+        await processMessage('ok', withReportApi(), 'basel')
     })
 
     it('does not submit when the extraction is empty', async () => {
         interceptTransit()
         interceptMistral(null, null)
-        await processMessage('this is fine', withReportApi(), 'berlin')
+        await processMessage('this is fine', withReportApi(), 'basel')
     })
 
     it('throws when the backend rejects the report, so the caller reports it', async () => {
@@ -99,7 +99,7 @@ describe('processMessage', () => {
 
         // A gate 5xx must reject (webhook routes it to reportError); swallowing it here
         // would silently drop reports with no error-rate signal.
-        await expect(processMessage('U7 Rudow 2x BOS', withReportApi(undefined, 500), 'berlin')).rejects.toThrow()
+        await expect(processMessage('U7 Rudow 2x BOS', withReportApi(undefined, 500), 'basel')).rejects.toThrow()
     })
 
     it('submits station-only with explicit null line and direction', async () => {
@@ -107,25 +107,12 @@ describe('processMessage', () => {
         interceptMistral('Rudow', null)
         const capture: { body?: Record<string, unknown> } = {}
 
-        await processMessage('Rudow 2x bos', withReportApi(capture), 'berlin')
+        await processMessage('Rudow 2x bos', withReportApi(capture), 'basel')
 
         expect(capture.body?.report).toEqual({
             stationId: 'U-rudow',
             lineId: null,
             directionId: null,
-        })
-    })
-
-    it('submits a Leipzig message to the Leipzig city-scoped API', async () => {
-        interceptTransit('leipzig')
-        interceptMistral('Rudow', null)
-        const capture: { body?: Record<string, unknown> } = {}
-
-        await processMessage('Rudow 3k Kontrolle', withReportApi(capture), 'leipzig')
-
-        expect(capture.body).toMatchObject({
-            city: 'leipzig',
-            report: { stationId: 'U-rudow' },
         })
     })
 })

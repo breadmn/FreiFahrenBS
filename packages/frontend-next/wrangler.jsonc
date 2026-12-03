@@ -25,24 +25,10 @@
   },
   // app.freifahren.org stays a Berlin alias (PWA install + Capacitor origin + App Store deep-link
   // target); each city hostname serves the same bundle and resolves its city at runtime.
+  // app.freifahren.org stays the alias host (PWA install + Capacitor origin + App Store
+  // deep-link target); the city hostname resolves its city at runtime.
   "routes": [
     { "pattern": "app.freifahren.org", "custom_domain": true },
-    { "pattern": "berlin.freifahren.org", "custom_domain": true },
-    { "pattern": "hamburg.freifahren.org", "custom_domain": true },
-    { "pattern": "leipzig.freifahren.org", "custom_domain": true },
-    { "pattern": "munich.freifahren.org", "custom_domain": true },
-    { "pattern": "muenchen.freifahren.org", "custom_domain": true },
-    { "pattern": "cologne.freifahren.org", "custom_domain": true },
-    { "pattern": "koeln.freifahren.org", "custom_domain": true },
-    { "pattern": "nuremberg.freifahren.org", "custom_domain": true },
-    { "pattern": "nuernberg.freifahren.org", "custom_domain": true },
-    { "pattern": "hannover.freifahren.org", "custom_domain": true },
-    { "pattern": "duesseldorf.freifahren.org", "custom_domain": true },
-    { "pattern": "dusseldorf.freifahren.org", "custom_domain": true },
-    { "pattern": "dresden.freifahren.org", "custom_domain": true },
-    { "pattern": "karlsruhe.freifahren.org", "custom_domain": true },
-    { "pattern": "frankfurt.freifahren.org", "custom_domain": true },
-    { "pattern": "stuttgart.freifahren.org", "custom_domain": true },
-    { "pattern": "potsdam.freifahren.org", "custom_domain": true },
   ],
+
 }

@@ -4,7 +4,15 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../src'
 import { db, lineStations, reports, stations } from './test-db'
 import { seedBaseData } from '../src/db/seed/seed'
+import { referenceCacheKey } from '../src/modules/transit/reference-cache'
 import { sendReportRequest } from './test-utils'
+
+// Storage is shared across suites in a worker; drop the cached reference data so the
+// station inserted below is visible to the report-submission lookup.
+const purgeCachedStations = async () => {
+    const cache = (caches as unknown as { default: Cache }).default
+    for (const key of ['stations', 'lines']) await cache.delete(new Request(referenceCacheKey('basel', key)))
+}
 
 const temporaryStationId = 'test-orphan'
 const reSeedTimeout = 20_000
@@ -13,6 +21,7 @@ describe('seedBaseData', () => {
     beforeEach(async () => {
         await db.delete(reports)
         await db.delete(stations).where(eq(stations.id, temporaryStationId))
+        await purgeCachedStations()
     })
 
     afterEach(async () => {

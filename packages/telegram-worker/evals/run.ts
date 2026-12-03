@@ -365,7 +365,7 @@ async function main(): Promise<void> {
     }
     const backendUrl = (process.env.BACKEND_URL || 'https://api.freifahren.org').replace(/\/+$/, '')
     const model = process.env.MISTRAL_MODEL || 'mistral-small-latest'
-    const cityName = process.env.CITY_NAME || 'Berlin'
+    const cityName = process.env.CITY_NAME || 'Basel'
 
     const dataName = args.data || `messages.${cityName.toLowerCase()}.json`
     const dataPath = isAbsolute(dataName) ? dataName : join(EVAL_DIR, dataName)

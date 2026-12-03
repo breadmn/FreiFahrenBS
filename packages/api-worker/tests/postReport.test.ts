@@ -58,7 +58,7 @@ describe('Report API contract', () => {
         expect(response.status).toBe(200)
         expect(fakeReportGate.lastIntake).toMatchObject({
             city: {
-                slug: 'berlin',
+                slug: 'basel',
                 dbBinding: 'DB',
                 reporting: {
                     publicSubmissionsEnabled: true,
@@ -71,7 +71,7 @@ describe('Report API contract', () => {
             },
         })
         expect(fakeReportGate.lastIntake?.city).toEqual({
-            slug: 'berlin',
+            slug: 'basel',
             dbBinding: 'DB',
             reporting: { publicSubmissionsEnabled: true },
         })

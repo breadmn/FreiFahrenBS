@@ -18,7 +18,7 @@ describe('parseFeedback', () => {
           $survey_response: 'Outage',
           $survey_response_1: 'Departures have not updated for an hour.',
           feedback_source: 'settings',
-          city: 'berlin',
+          city: 'basel',
           platform: 'web',
         },
       }),
@@ -26,7 +26,7 @@ describe('parseFeedback', () => {
       feedbackType: 'Outage',
       message: 'Departures have not updated for an hour.',
       source: 'settings',
-      city: 'berlin',
+      city: 'basel',
       platform: 'web',
       submittedAt: undefined,
     })
@@ -42,7 +42,7 @@ describe('feedback webhook', () => {
   it('sends a readable email for a valid PostHog survey event', async () => {
     const fetchMock = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{}', { status: 200 }))
     const response = await worker.fetch(
-      request({ properties: { $survey_response: 'Outage', $survey_response_1: 'Nothing works', city: 'berlin' } }),
+      request({ properties: { $survey_response: 'Outage', $survey_response_1: 'Nothing works', city: 'basel' } }),
       env,
     )
 

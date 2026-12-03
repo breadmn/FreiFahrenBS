@@ -1,33 +1,7 @@
-import { BERLIN } from './berlin'
-import { HAMBURG } from './hamburg'
-import { LEIPZIG } from './leipzig'
-import { MUNICH } from './munich'
-import { COLOGNE } from './cologne'
-import { NUREMBERG } from './nuremberg'
-import { HANNOVER } from './hannover'
-import { DUESSELDORF } from './duesseldorf'
-import { DRESDEN } from './dresden'
-import { KARLSRUHE } from './karlsruhe'
-import { FRANKFURT } from './frankfurt'
-import { STUTTGART } from './stuttgart'
-import { POTSDAM } from './potsdam'
 import { BASEL } from './basel'
 import type { CityConfig } from './types'
 
 export * from './types'
-export { BERLIN }
-export { HAMBURG }
-export { LEIPZIG }
-export { MUNICH }
-export { COLOGNE }
-export { NUREMBERG }
-export { HANNOVER }
-export { DUESSELDORF }
-export { DRESDEN }
-export { KARLSRUHE }
-export { FRANKFURT }
-export { STUTTGART }
-export { POTSDAM }
 export { BASEL }
 export { CITY_DATABASES, CITY_DATABASE_SLUGS, getCityDatabase } from './databases'
 export type { CityDatabaseSlug } from './databases'
@@ -39,19 +13,6 @@ export { stripModeMarker, stripTypedModeMarker } from './station-names'
  * hostname (frontend) or an explicit `?city=` param (API).
  */
 export const CITIES = {
-    berlin: BERLIN,
-    hamburg: HAMBURG,
-    leipzig: LEIPZIG,
-    munich: MUNICH,
-    cologne: COLOGNE,
-    nuremberg: NUREMBERG,
-    hannover: HANNOVER,
-    duesseldorf: DUESSELDORF,
-    dresden: DRESDEN,
-    karlsruhe: KARLSRUHE,
-    frankfurt: FRANKFURT,
-    stuttgart: STUTTGART,
-    potsdam: POTSDAM,
     basel: BASEL,
 } as const satisfies Record<string, CityConfig>
 
@@ -61,7 +22,7 @@ export type CitySlug = keyof typeof CITIES
  * Default city for callers that don't (or can't) resolve one: legacy API clients
  * with no `?city=` param, the Capacitor origin, and old PWA shells.
  */
-export const DEFAULT_CITY_SLUG: CitySlug = 'berlin'
+export const DEFAULT_CITY_SLUG: CitySlug = 'basel'
 
 export const CITY_SLUGS = Object.keys(CITIES) as CitySlug[]
 

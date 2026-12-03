@@ -25,3 +25,4 @@ extract.*.jsonl
 
 # Agent-local security analysis is shared out of band.
 .claude/skills/report-spam/
+node_modules

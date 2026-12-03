@@ -16,7 +16,7 @@ beforeEach(() => {
   vi.stubGlobal('__BUILD_ID__', 'test');
   vi.stubGlobal('__CAPACITOR__', false);
   vi.stubGlobal('navigator', {});
-  vi.stubGlobal('window', { location: { hostname: 'berlin.freifahren.org' } });
+  vi.stubGlobal('window', { location: { hostname: 'basel.freifahren.org' } });
 });
 
 afterEach(() => {
@@ -33,7 +33,7 @@ it('skips Sentry on the dev server even with a configured DSN', () => {
   expect(SentryReact.init).not.toHaveBeenCalled();
 });
 
-it.each(['localhost', 'hamburg.localhost', '127.0.0.1', '[::1]'])(
+it.each(['localhost', 'basel.localhost', '127.0.0.1', '[::1]'])(
   'skips Sentry in a production web build served on %s',
   (hostname) => {
     window.location.hostname = hostname;

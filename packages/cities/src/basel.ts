@@ -38,12 +38,31 @@ export const BASEL: CityConfig = {
         defaultLineColor: '#000000',
     },
     telegram: {
-        inspectorKeywords: '',
-        untrackedLinesNote: '',
+        inspectorKeywords:
+            'Kontrolleure, Kontrolle, Kontrolleur, Kontrollen, in Uniform, BVB, Fahrkontrolle, ' +
+            'Security, männlich/weiblich gelesen',
+        // BLT trams, the S-Bahn and night buses are not seeded; sightings there are still reports.
+        untrackedLinesNote:
+            'Sightings on OTHER lines (BLT trams, S-Bahn, night buses) are still reports if a station name is mentioned: ' +
+            'extract the station.',
         circularLineAlias: '',
         circularLinePattern: '',
-        abbreviations: [],
-        promptExamples: '',
+        abbreviations: [
+            [String.raw`str\.?(?=\s|$|\/|,|\)|-)`, 'strasse'],
+            [String.raw`\bhbf\.?\b`, 'hauptbahnhof'],
+            [String.raw`\bpl\.?\b`, 'platz'],
+        ],
+        promptExamples: `Message: "2 kontrolleure in der 3 richtung badischer bahnhof"
+{"stationName": "Badischer Bahnhof", "directionName": null}
+
+Message: "sind am barfüsserplatz ausgestiegen, 1 in zivil"
+{"stationName": "Barfüsserplatz", "directionName": null}
+
+Message: "zwei männlich gelesen, schwarze jacken"
+{"stationName": null, "directionName": null}
+`,
     },
-    community: {},
+    community: {
+        telegramChatId: '-1001370021231',
+    },
 }

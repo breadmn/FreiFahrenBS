@@ -282,9 +282,9 @@ describe('GET /insights/lines/:lineName', () => {
         const keys = [
             'lines',
             'stations',
-            'city-profile-v1/Europe/Berlin/2027-01-04',
-            'city-profile-v1/Europe/Berlin/2027-01-05',
-        ].map((key) => new Request(referenceCacheKey('berlin', key)))
+            'city-profile-v1/Europe/Zurich/2027-01-04',
+            'city-profile-v1/Europe/Zurich/2027-01-05',
+        ].map((key) => new Request(referenceCacheKey('basel', key)))
         const getCached = async (name: string) => {
             const ctx = createExecutionContext()
             const response = await appRequestWithRedirect(

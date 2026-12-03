@@ -17,7 +17,7 @@ bun run dev                      # http://localhost:8787
 ## Evals
 
 `evals/run.ts` runs the extraction pipeline over a labeled dataset and reports per-field
-accuracy / precision / recall / F1. Drop the dataset in at `evals/messages.berlin.json` (gitignored;
+accuracy / precision / recall / F1. Drop the dataset in at `evals/messages.basel.json` (gitignored;
 rows of `{ id, text, naive_labels: { stationId, directionId, lineName } }`), then:
 
 ```sh

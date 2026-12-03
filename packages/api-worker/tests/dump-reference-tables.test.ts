@@ -75,7 +75,7 @@ describe('dumpReferenceTables', () => {
     })
 
     it('skips only a previously applied seed with the same transit schema and data', async () => {
-        const plan = async (city = 'berlin', force = false) => {
+        const plan = async (city = 'basel', force = false) => {
             const state = await d1().prepare(referenceSeedQuery(city)).first<ReferenceSeedState>()
             if (!state) throw new Error('Missing seed state')
             return referenceImportSql({ city, dump: await dumpReferenceTables(d1()), state, inputs: null, force })
@@ -85,8 +85,8 @@ describe('dumpReferenceTables', () => {
         if (!initial) throw new Error('Expected an initial import')
         await applyDump(initial)
         expect(await plan()).toBeNull()
-        expect(await plan('leipzig')).not.toBeNull()
-        expect(await plan('berlin', true)).not.toBeNull()
+        expect(await plan('other')).not.toBeNull()
+        expect(await plan('basel', true)).not.toBeNull()
 
         await d1().exec('CREATE INDEX reports_test_source ON reports(source);')
         expect(await plan()).toBeNull()
@@ -104,20 +104,20 @@ describe('dumpReferenceTables', () => {
             if (!state) throw new Error('Missing seed state')
             return state
         }
-        const state = await read('berlin')
+        const state = await read('basel')
         const inputs = seedInputFingerprint('checkout-a', state.reference_schema)
         expect(inputs).not.toBeNull()
-        const initial = referenceImportSql({ city: 'berlin', dump, state, inputs, force: false })
+        const initial = referenceImportSql({ city: 'basel', dump, state, inputs, force: false })
         if (!initial) throw new Error('Expected an initial import')
         await applyDump(initial)
-        expect((await read('berlin')).previous_inputs).toBe(inputs)
-        expect((await read('leipzig')).previous_inputs).toBeNull()
+        expect((await read('basel')).previous_inputs).toBe(inputs)
+        expect((await read('other')).previous_inputs).toBeNull()
         expect(seedInputFingerprint(undefined, state.reference_schema)).toBeNull()
         expect(seedInputFingerprint('checkout-b', state.reference_schema)).not.toBe(inputs)
 
         await d1().exec('CREATE INDEX stations_seed_check ON stations(name);')
         try {
-            const changed = await read('berlin')
+            const changed = await read('basel')
             expect(seedInputFingerprint('checkout-a', changed.reference_schema)).not.toBe(changed.previous_inputs)
         } finally {
             await d1().exec('DROP INDEX stations_seed_check;')

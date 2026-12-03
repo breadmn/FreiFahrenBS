@@ -26,19 +26,6 @@ export type Bindings = {
     ADMIN_DATA_SNAPSHOT_AT?: string
     // Cloudflare D1 binding. Present on Workers and, in tests, provided by the Miniflare pool.
     DB?: D1Database
-    DB_HAMBURG?: D1Database
-    DB_LEIPZIG?: D1Database
-    DB_MUNICH?: D1Database
-    DB_COLOGNE?: D1Database
-    DB_NUREMBERG?: D1Database
-    DB_HANNOVER?: D1Database
-    DB_DUESSELDORF?: D1Database
-    DB_DRESDEN?: D1Database
-    DB_KARLSRUHE?: D1Database
-    DB_FRANKFURT?: D1Database
-    DB_STUTTGART?: D1Database
-    DB_POTSDAM?: D1Database
-    DB_BASEL?: D1Database
     TRUSTED_REPORT_GATE?: TrustedReportGate
     REPORT_GATE?: PublicReportGate
     REPORT_GATE_MODE?: 'preview-open'

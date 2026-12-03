@@ -5,7 +5,7 @@ const API_HOST = 'eu.i.posthog.com';
 const ASSET_HOST = 'eu-assets.i.posthog.com';
 const PREFIX = '/relay';
 
-// Alias hosts ("koeln.freifahren.org") redirect to the city's main host, so search engines see one
+// Alias hosts redirect to the city's main host, so search engines see one
 // page per city instead of two copies that each claim to be canonical.
 const ALIAS_HOSTS = new Map(
   Object.values(CITIES).flatMap((city) =>

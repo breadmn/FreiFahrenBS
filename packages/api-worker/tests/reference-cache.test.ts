@@ -51,18 +51,18 @@ describe('cachedReference (real Cache API)', () => {
             )
         }
 
-        expect(await load('berlin', 'old-version', 1)).toBe(1)
-        expect(await load('berlin', 'new-version', 2)).toBe(2)
-        expect(await load('berlin', 'new-version', 3)).toBe(2)
-        expect(await load('hamburg', 'new-version', 4)).toBe(4)
+        expect(await load('basel', 'old-version', 1)).toBe(1)
+        expect(await load('basel', 'new-version', 2)).toBe(2)
+        expect(await load('basel', 'new-version', 3)).toBe(2)
+        expect(await load('other', 'new-version', 4)).toBe(4)
     })
 
     it('invokes the loader once on a miss and serves the second call from the cache', async () => {
-        internalKey('berlin', 'spec-read-through')
+        internalKey('basel', 'spec-read-through')
         const loader = vi.fn(async () => ({ answer: 42 }))
 
-        const first = await withCtx((ctx) => cachedReference('berlin', 'spec-read-through', loader, ctx))
-        const second = await withCtx((ctx) => cachedReference('berlin', 'spec-read-through', loader, ctx))
+        const first = await withCtx((ctx) => cachedReference('basel', 'spec-read-through', loader, ctx))
+        const second = await withCtx((ctx) => cachedReference('basel', 'spec-read-through', loader, ctx))
 
         expect(loader).toHaveBeenCalledTimes(1)
         expect(first).toEqual({ answer: 42 })
@@ -70,42 +70,42 @@ describe('cachedReference (real Cache API)', () => {
     })
 
     it('stores the entry with the city Cache-Tag, so the tag purge clears this layer too', async () => {
-        const key = internalKey('berlin', 'spec-tag')
-        await withCtx((ctx) => cachedReference('berlin', 'spec-tag', async () => 'tagged', ctx))
+        const key = internalKey('basel', 'spec-tag')
+        await withCtx((ctx) => cachedReference('basel', 'spec-tag', async () => 'tagged', ctx))
 
         const entry = await cache.match(key)
         expect(entry).toBeDefined()
-        expect(entry!.headers.get('Cache-Tag')).toBe(transitCacheTag('berlin'))
+        expect(entry!.headers.get('Cache-Tag')).toBe(transitCacheTag('basel'))
         expect(entry!.headers.get('Cache-Control')).toBe(REFERENCE_CACHE_CONTROL)
     })
 
     it('honors a shorter lifetime for date-scoped insights', async () => {
-        const key = internalKey('berlin', 'spec-city-profile')
+        const key = internalKey('basel', 'spec-city-profile')
         await withCtx((ctx) =>
-            cachedReference('berlin', 'spec-city-profile', async () => ({ hours: [] }), ctx, 'public, max-age=30')
+            cachedReference('basel', 'spec-city-profile', async () => ({ hours: [] }), ctx, 'public, max-age=30')
         )
         const entry = await cache.match(key)
         expect(entry?.headers.get('Cache-Control')).toBe('public, max-age=30')
-        expect(entry?.headers.get('Cache-Tag')).toBe(transitCacheTag('berlin'))
+        expect(entry?.headers.get('Cache-Tag')).toBe(transitCacheTag('basel'))
     })
 
     it('namespaces cached values by resource key', async () => {
-        internalKey('berlin', 'stations')
-        internalKey('berlin', 'lines')
+        internalKey('basel', 'stations')
+        internalKey('basel', 'lines')
         const loader = vi.fn(async () => 'from-loader')
-        const value = await withCtx((ctx) => cachedReference('berlin', 'stations', loader, ctx))
+        const value = await withCtx((ctx) => cachedReference('basel', 'stations', loader, ctx))
 
         expect(loader).toHaveBeenCalledTimes(1)
         expect(value).toBe('from-loader')
-        expect(await cache.match(new Request(referenceCacheKey('berlin', 'lines')))).toBeUndefined()
+        expect(await cache.match(new Request(referenceCacheKey('basel', 'lines')))).toBeUndefined()
     })
 
     it('skips the cache write without an ExecutionContext, so the next call loads again', async () => {
-        internalKey('berlin', 'spec-no-ctx')
+        internalKey('basel', 'spec-no-ctx')
         const loader = vi.fn(async () => 'uncached')
 
-        expect(await cachedReference('berlin', 'spec-no-ctx', loader, undefined)).toBe('uncached')
-        expect(await cachedReference('berlin', 'spec-no-ctx', loader, undefined)).toBe('uncached')
+        expect(await cachedReference('basel', 'spec-no-ctx', loader, undefined)).toBe('uncached')
+        expect(await cachedReference('basel', 'spec-no-ctx', loader, undefined)).toBe('uncached')
 
         expect(loader).toHaveBeenCalledTimes(2)
     })

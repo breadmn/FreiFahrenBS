@@ -7,22 +7,22 @@ import { transitCacheTag } from '../src/modules/transit/transit-cache-middleware
 
 describe('internal reference cache key is city-scoped', () => {
     it('namespaces the key under the city', () => {
-        expect(referenceCacheKey('berlin', 'stations')).toContain('/berlin/stations')
+        expect(referenceCacheKey('basel', 'stations')).toContain('/basel/stations')
     })
 
     it('gives two cities distinct keys', () => {
-        expect(referenceCacheKey('berlin', 'stations')).not.toBe(referenceCacheKey('leipzig', 'stations'))
+        expect(referenceCacheKey('basel', 'stations')).not.toBe(referenceCacheKey('other', 'stations'))
     })
 })
 
 describe('Cache-Tag is per city', () => {
     it('derives transit-network-<city>', () => {
-        expect(transitCacheTag('berlin')).toBe('transit-network-berlin')
-        expect(transitCacheTag('leipzig')).toBe('transit-network-leipzig')
+        expect(transitCacheTag('basel')).toBe('transit-network-basel')
+        expect(transitCacheTag('other')).toBe('transit-network-other')
     })
 
     it('keeps the tags distinct', () => {
-        expect(transitCacheTag('berlin')).not.toBe(transitCacheTag('leipzig'))
+        expect(transitCacheTag('basel')).not.toBe(transitCacheTag('other'))
     })
 })
 
@@ -47,10 +47,10 @@ describe('cache.default purge is city-scoped', () => {
                 return { statusCode: 200, data: { success: true } }
             })
 
-        await purgeTransitCache('leipzig', { zoneId: 'test-zone', apiToken: 'test-token' })
+        await purgeTransitCache('other', { zoneId: 'test-zone', apiToken: 'test-token' })
 
-        expect(purged).toEqual([['transit-network-leipzig']])
+        expect(purged).toEqual([['transit-network-other']])
         // Berlin's tag is never in the payload, so purging Leipzig can't touch Berlin.
-        expect(purged[0]).not.toContain(transitCacheTag('berlin'))
+        expect(purged[0]).not.toContain(transitCacheTag('basel'))
     })
 })

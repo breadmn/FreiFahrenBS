@@ -3,61 +3,9 @@ import type { CityDatabaseConfig } from './types'
 // This registry tracks provisioned city databases independently from city content.
 // A city can receive its isolated D1 schema before its transit configuration is ready.
 export const CITY_DATABASES = {
-    berlin: {
-        dbName: 'api-worker-db-eu',
-        dbBinding: 'DB',
-    },
-    hamburg: {
-        dbName: 'api-worker-db-hamburg-eu',
-        dbBinding: 'DB_HAMBURG',
-    },
-    leipzig: {
-        dbName: 'api-worker-db-leipzig',
-        dbBinding: 'DB_LEIPZIG',
-    },
-    munich: {
-        dbName: 'api-worker-db-munich-eu',
-        dbBinding: 'DB_MUNICH',
-    },
-    cologne: {
-        dbName: 'api-worker-db-cologne-eu',
-        dbBinding: 'DB_COLOGNE',
-    },
-    nuremberg: {
-        dbName: 'api-worker-db-nuremberg-eu',
-        dbBinding: 'DB_NUREMBERG',
-    },
-    hannover: {
-        dbName: 'api-worker-db-hannover-eu',
-        dbBinding: 'DB_HANNOVER',
-    },
-    duesseldorf: {
-        dbName: 'api-worker-db-duesseldorf-eu',
-        dbBinding: 'DB_DUESSELDORF',
-    },
-    dresden: {
-        dbName: 'api-worker-db-dresden-eu',
-        dbBinding: 'DB_DRESDEN',
-    },
-    karlsruhe: {
-        dbName: 'api-worker-db-karlsruhe-eu',
-        dbBinding: 'DB_KARLSRUHE',
-    },
-    frankfurt: {
-        dbName: 'api-worker-db-frankfurt-eu',
-        dbBinding: 'DB_FRANKFURT',
-    },
-    stuttgart: {
-        dbName: 'api-worker-db-stuttgart-eu',
-        dbBinding: 'DB_STUTTGART',
-    },
-    potsdam: {
-        dbName: 'api-worker-db-potsdam-eu',
-        dbBinding: 'DB_POTSDAM',
-    },
     basel: {
         dbName: 'api-worker-db-basel',
-        dbBinding: 'DB_BASEL',
+        dbBinding: 'DB',
     },
 } as const satisfies Record<string, CityDatabaseConfig>
 

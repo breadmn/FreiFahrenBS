@@ -4,13 +4,13 @@ import { app } from '../src'
 import { testEnv } from './test-utils'
 
 describe('per-request city resolution', () => {
-    it('defaults to berlin when ?city is omitted', async () => {
+    it('defaults to basel when ?city is omitted', async () => {
         const response = await app.request('/v0/reports', undefined, testEnv())
         expect(response.status).toBe(200)
     })
 
     it('accepts an explicit, known ?city', async () => {
-        const response = await app.request('/v0/reports?city=berlin', undefined, testEnv())
+        const response = await app.request('/v0/reports?city=basel', undefined, testEnv())
         expect(response.status).toBe(200)
     })
 
