@@ -7,9 +7,9 @@ import { DEFAULT_CITY_SLUG, getCity, isExcludedLineRef, stripModeMarker, type Ci
 
 // The seed pipeline runs as a single-city process. The city is selected via the
 // SEED_CITY env var (the seed entry points set it from their `--city` flag),
-// Defaulting to Berlin, and resolved once here so every transform reads the
-// Constants below for that one city. In the Worker bundle SEED_CITY is unset, so
-// This resolves to Berlin — unchanged from before.
+// Defaulting to the registry's default city (basel), and resolved once here so
+// Every transform reads the constants below for that one city. In the Worker bundle
+// SEED_CITY is unset, so this resolves to the default city.
 const SEED_CITY_SLUG = process.env.SEED_CITY ?? DEFAULT_CITY_SLUG
 
 const CITY: CityConfig = (() => {
@@ -49,12 +49,11 @@ export const STATION_CODE_FROM_REF = CITY.seed.stationCodeFromRef ?? true
 
 /*
  * Two independent ref filters, both city config:
- * - `excludeLineRefPatterns` blacklists refs regardless of route type (Leipzig
- *   drops SEV, night and Messe services).
- * - `routeRefPatterns` whitelists refs per route type (Berlin seeds only
- *   MetroBus and X-lines `^[MX]\d+$` among buses). It has to be per type: a
- *   type-agnostic blacklist can't express "numeric bus refs out, numeric tram
- *   refs in".
+ * - `excludeLineRefPatterns` blacklists refs regardless of route type (e.g. night
+ *   and replacement services).
+ * - `routeRefPatterns` whitelists refs per route type (e.g. only two-digit bus refs).
+ *   It has to be per type: a type-agnostic blacklist can't express "numeric bus
+ *   refs out, numeric tram refs in".
  * `routeType` is optional so a caller with only a ref still gets the blacklist.
  */
 export const isSeedLineRefIncluded = (ref: string, routeType?: string): boolean => {

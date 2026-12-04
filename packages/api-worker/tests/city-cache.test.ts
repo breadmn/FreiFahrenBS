@@ -50,7 +50,7 @@ describe('cache.default purge is city-scoped', () => {
         await purgeTransitCache('other', { zoneId: 'test-zone', apiToken: 'test-token' })
 
         expect(purged).toEqual([['transit-network-other']])
-        // Berlin's tag is never in the payload, so purging Leipzig can't touch Berlin.
+        // Another city's tag is never in the payload, so purging it can't touch basel.
         expect(purged[0]).not.toContain(transitCacheTag('basel'))
     })
 })

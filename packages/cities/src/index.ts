@@ -24,6 +24,9 @@ export type CitySlug = keyof typeof CITIES
  */
 export const DEFAULT_CITY_SLUG: CitySlug = 'basel'
 
+/** Full config of the default city — the fallback for callers that don't resolve one. */
+export const DEFAULT_CITY: CityConfig = CITIES[DEFAULT_CITY_SLUG]
+
 export const CITY_SLUGS = Object.keys(CITIES) as CitySlug[]
 
 export const isCitySlug = (value: string): value is CitySlug => Object.prototype.hasOwnProperty.call(CITIES, value)

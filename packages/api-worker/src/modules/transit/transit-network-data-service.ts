@@ -21,7 +21,7 @@ export class TransitNetworkDataService {
     constructor(
         private db: DbConnection,
         // Scopes the reference-cache entries to this city so one city's data never
-        // Serves another's. Defaults to Berlin for direct construction in tests.
+        // Serves another's. Defaults to the registry's default city (basel).
         private citySlug: string = DEFAULT_CITY_SLUG,
         private cacheCtx: CacheCtx = undefined
     ) {}

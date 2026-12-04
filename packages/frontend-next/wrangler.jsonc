@@ -23,12 +23,9 @@
       "!/workbox-*.js",
     ],
   },
-  // app.freifahren.org stays a Berlin alias (PWA install + Capacitor origin + App Store deep-link
-  // target); each city hostname serves the same bundle and resolves its city at runtime.
   // app.freifahren.org stays the alias host (PWA install + Capacitor origin + App Store
   // deep-link target); the city hostname resolves its city at runtime.
   "routes": [
     { "pattern": "app.freifahren.org", "custom_domain": true },
   ],
-
 }

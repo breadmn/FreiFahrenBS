@@ -1,4 +1,4 @@
-import { CITY_DATABASES, CITY_DATABASE_SLUGS, type CityDatabaseSlug, getCity } from '@freifahren/cities'
+import { CITY_DATABASES, CITY_DATABASE_SLUGS, DEFAULT_CITY, type CityDatabaseSlug, getCity } from '@freifahren/cities'
 import { and, asc, count as countRows, desc, eq, gte, lt, min } from 'drizzle-orm'
 import type { BatchItem } from 'drizzle-orm/batch'
 import { DateTime } from 'luxon'
@@ -34,7 +34,7 @@ const database = (env: Bindings, city: string): DbConnection => {
 const cityMetadata = (city: string) => ({
     city,
     displayName: getCity(city)?.displayName ?? city,
-    timezone: getCity(city)?.timezone ?? 'Europe/Berlin',
+    timezone: getCity(city)?.timezone ?? DEFAULT_CITY.timezone,
 })
 
 const loadModerationState = async (db: DbConnection) => {
